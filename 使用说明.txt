@@ -30,8 +30,10 @@ macOS 可双击“启动助手.command”，在浏览器访问 http://127.0.0.1:
 本机 MLX 加载 Qwen2.5-0.5B-Instruct 的 4 位量化版本，基于隐藏向量匹配工具示例并用规则约束。查询会检索本地经营知识和本店记录，部分相关记录能触发一次额外核查。核心数值与建议由受限程序生成。模型不可用时退回规则。语言表达可能误分，展开来源和所选日期复核。
 
 四  本地存储与可选 MCP
+
+在安装了 mcp 的 Python 环境启动工作台后，打开 http://127.0.0.1:8766/showcase/diagnose.html#data ，选择店铺、商品与计划、两个日期，再点「读取这两天」。仅查询本机账本，不会登录或操作千川。没有本机账本时，直接在诊断页粘贴表格、拖入模板 CSV 或手填。
 Web 服务只监听 127.0.0.1。文件映射、文件名、已映射字段、偏好、任务和复盘保存于 .local-data/shops.sqlite3，未加密。不会把原报表整份复制进数据库。浏览器记住最近店铺。店铺 ID 用于数据范围隔离，同一台电脑的使用者可以切换店铺。没有多用户身份权限、企业审计或生产级保密保证。请勿开放公网。备份时先停止服务，再复制 .local-data 目录。
-可选本地 stdio MCP 服务通过 .local-env/bin/python shop_mcp.py 启动。默认绑定 demo。可用环境变量 SHOP_BIND_ID 固定为指定本地店铺 ID。只提供 coverage_by_source、review_period、investigate 三个只读工具，不能通过调用参数切换店铺。工作台直接调用同一套 Python 分析逻辑，MCP 无须另行开启。若连接其他客户端，返回数据会交给该客户端，请事先核实其权限和去向。
+可选本地 stdio MCP 服务通过 .local-env/bin/python shop_mcp.py 启动。默认绑定 demo。可用环境变量 SHOP_BIND_ID 固定为指定本地店铺 ID。提供 coverage_by_source、review_period、investigate、ad_plan_index 和 ad_plan_pair 五个只读工具，不能通过调用参数切换店铺。经营晨报直接调用本机分析逻辑。「分析我的数据」中的「本机店铺」通过 MCP 读取已导入的广告报表，无须单独启动 MCP 进程。若连接其他客户端，返回数据会交给该客户端，请事先核实其权限和去向。
 
 五  复现
 在项目根目录运行以下命令。仓库不含运行环境、模型权重和任何数据库。基础版可在 Python 3.12 运行 python3 server.py --open。完整配置按本机 Apple Silicon 与 Python 3.12 验证。

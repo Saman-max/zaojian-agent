@@ -2,36 +2,36 @@
 // A bounded planner. Each check can request more read-only calculations.
 function investigate(x,y,parts,all){
  const tools=[],q=['coverage'],seen=new Set(),push=k=>q.push(k);
- const log=(name,detail)=>tools.push({name,detail});
+ const log=(key,name,detail)=>tools.push({key,name,detail});
  const checks={
   coverage(){
    if(x.roas==null||y.roas==null){
-    log('检查可比性',x.paid_revenue==null||y.paid_revenue==null?'成交状态尚未确认，不能把空值当作零成交。':'至少一天消耗为零，无法用成交额除以消耗比较投产。')
-    log('核对已知数据','消耗 '+money(x.spend)+' → '+money(y.spend)+'，点击 '+x.clicks+' → '+y.clicks+'。')
+    log('coverage','检查可比性',x.paid_revenue==null||y.paid_revenue==null?'成交状态尚未确认，不能把空值当作零成交。':'至少一天消耗为零，无法用成交额除以消耗比较投产。')
+    log('inputs','核对已知数据','消耗 '+money(x.spend)+' → '+money(y.spend)+'，点击 '+x.clicks+' → '+y.clicks+'。')
     return
    }
-   log('核对投产',money(y.paid_revenue)+' ÷ '+money(y.spend)+' = '+decimal(y.roas)+'，按两天各自的消耗计算。');
+   log('roas','核对投产',money(y.paid_revenue)+' ÷ '+money(y.spend)+' = '+decimal(y.roas)+'，按两天各自的消耗计算。');
    if(parts)push('impact')
   },
   impact(){
    const n=['点击成本',all?'订单与点击之比':'点击转化率','客单价'];
-   log('拆解贡献',n.map((v,i)=>v+' '+(parts[i]>=0.005?'+':'')+(Math.abs(parts[i])<0.005?'≈ 0':decimal(parts[i]))).join('，')+'。');
+   log('impact','拆解贡献',n.map((v,i)=>v+' '+(parts[i]>=0.005?'+':'')+(Math.abs(parts[i])<0.005?'≈ 0':decimal(parts[i]))).join('，')+'。');
    if(y.roas>x.roas*.99||x.roas-y.roas<.005)return;
    [...parts.keys()].sort((i,j)=>parts[i]-parts[j]).forEach(i=>{if(parts[i]<-.0001)push(['cost','pay','cart'][i])})
   },
   cost(){
-   log('核对流量成本','千次曝光成本 '+money(x.cpm)+' → '+money(y.cpm)+'，点击率 '+pct(x.ctr)+' → '+pct(y.ctr)+'。');
+   log('traffic','核对流量成本','千次曝光成本 '+money(x.cpm)+' → '+money(y.cpm)+'，点击率 '+pct(x.ctr)+' → '+pct(y.ctr)+'。');
    if(y.cpm>x.cpm*1.01)push('audience');
    if(y.ctr<x.ctr*.99)push('creative')
   },
-  audience(){log('检查出价与人群','缺少分版位出价和人群明细。先固定相同人群和版位，核对出价变更时间与成本上涨时段是否吻合。')},
-  creative(){log('检查素材','按相同人群与版位对比新旧素材的点击率，再看支付订单，避免只追求点击。')},
+  audience(){log('audience','检查出价与人群','缺少分版位出价和人群明细。先固定相同人群和版位，核对出价变更时间与成本上涨时段是否吻合。')},
+  creative(){log('creative','检查素材','按相同人群与版位对比新旧素材的点击率，再看支付订单，避免只追求点击。')},
   pay(){
-   log('检查支付表现',x.clicks+' 次点击、'+x.paid_orders+' 单，对比 '+y.clicks+' 次点击、'+y.paid_orders+' 单。订单成本从 '+money(x.cpa)+' 变为 '+money(y.cpa)+'。');
+   log('payment','检查支付表现',x.clicks+' 次点击、'+x.paid_orders+' 单，对比 '+y.clicks+' 次点击、'+y.paid_orders+' 单。订单成本从 '+money(x.cpa)+' 变为 '+money(y.cpa)+'。');
    push('supply')
   },
-  supply(){log('核实商品承接','尚未提供分时库存和优惠券记录。不能将转化下滑归因于缺货，也不能据此认定人群质量变差。')},
-  cart(){log('核对订单价值','订单数 '+x.paid_orders+' → '+y.paid_orders+'，客单价 '+money(x.aov)+' → '+money(y.aov)+'。还需 SKU 销售结构和折扣明细才能解释差异。')}
+  supply(){log('stock','核实商品承接','尚未提供分时库存和优惠券记录。不能将转化下滑归因于缺货，也不能据此认定人群质量变差。')},
+  cart(){log('basket','核对订单价值','订单数 '+x.paid_orders+' → '+y.paid_orders+'，客单价 '+money(x.aov)+' → '+money(y.aov)+'。还需 SKU 销售结构和折扣明细才能解释差异。')}
  };
  while(q.length){let k=q.shift();if(!seen.has(k)){seen.add(k);checks[k]()}}
  return tools
@@ -39,7 +39,12 @@ function investigate(x,y,parts,all){
 function present(x,y,parts,all,topic){
  const route=investigate(x,y,parts,all);
  $('steps').replaceChildren();$('stepLabel').textContent='查看调查过程 · '+route.length+' 步';
- for(const s of route){const line=node('div','');line.append(node('b',s.name),node('span',s.detail));$('steps').append(line)}
+ const references=evidenceLinks(x,y,parts,all,route)
+ for(const s of route){
+  const line=node('div','')
+  line.append(references.link(s.key,s.name),node('span',s.detail))
+  $('steps').append(line)
+ }
  const out=$('chart');out.replaceChildren();
  if(parts){
  const scale=Math.max(.000001,...parts.map(Math.abs));
@@ -67,7 +72,9 @@ function present(x,y,parts,all,topic){
   else if(/首|优先|先查|怎么办|建议|排查|投产/.test(t))msg=$('roas').textContent+'。'+$('act').textContent;
   else if(/转化|支付|退款|订单|库存|客单/.test(t))msg='支付订单 '+x.paid_orders+' → '+y.paid_orders+'，每单金额 '+money(x.aov)+' → '+money(y.aov)+'。缺少退款、库存和订单明细，无法确认具体原因。';
   else msg='当前支持投产变化、点击成本、出价与人群、预算、订单和验证方法。其他问题需要补充相应数据。';
-  response.replaceChildren(node('b',t),node('p',msg));response.hidden=false;response.scrollIntoView?.({block:'nearest'});
+  response.replaceChildren(node('b',t),node('p',msg));const key=/预算|人群|出价|版位/.test(t)?'audience':/库存|优惠/.test(t)?'stock':/素材/.test(t)?'creative':/点击|流量|cpc/i.test(t)?'traffic':/客单/.test(t)?'basket':/转化|订单/.test(t)?'payment':/投产/.test(t)?'roas':references.next
+  response.append(references.link(parts?key:references.next,'查看核对明细'))
+  response.hidden=false;response.scrollIntoView?.({block:'nearest'});
  }
  for(let t of options){const b=node('button',t);b.onclick=()=>answer(t);$('asks').append(b)}
  $('send').onclick=()=>{const t=$('ask').value.trim();if(t)answer(t)};
@@ -129,4 +136,98 @@ function drawFinding(d,a,b){
   v.append(node('b',m.a===m.b?m.format(m.b)+' 持平':m.format(m.a)+' → '+m.format(m.b)))
   $('others').append(v)
  }
+}
+
+// Only simulated case names and evidence keys may appear in a shared URL.
+const examplesByName=['cost','conversion','basket','pending']
+const portals={
+ ads:['巨量千川','https://qianchuan.jinritemai.com/'],
+ shop:['抖店','https://fxg.jinritemai.com/ffamshop/']
+}
+function portal(which){
+ const [name,url]=portals[which],a=node('a','打开'+name+' ↗')
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='portal'
+ a.setAttribute('aria-label','在新标签页打开'+name+'官方入口，需登录')
+ return a
+}
+let evidenceState
+function evidenceLinks(x,y,parts,all,route){
+ const metric=(label,key,fmt=String)=>[label,...[x,y].map(r=>r[key]==null?'—':fmt(r[key]))]
+ const cost=metric('消耗','spend',money),click=metric('点击量','clicks'),imp=metric('曝光量','impressions')
+ const orders=metric('订单数','paid_orders'),paid=metric(all?'整体成交额':'归因成交额','paid_revenue',money)
+ const ratio=metric('投产比','roas',decimal),cpc=metric('点击成本','cpc',money)
+ const cvr=metric(all?'订单点击比':'点击转化率','cvr',pct),aov=metric('客单价','aov',money)
+ const reach=[imp,click,cost,metric('千次曝光成本','cpm',money),metric('点击率','ctr',pct),cpc]
+ const pages={
+  coverage:['核对回填与消耗',[cost,click,paid,orders],'按同一计划核对导出时间和归因窗口。成交未回填不能算作零；消耗为零时，核实当天是否停投。','ads'],
+  inputs:['核对已知数据',[imp,click,cost,cpc],'仅比较已核实的消耗、曝光和点击。点击成本 = 消耗 ÷ 点击量。','ads'],
+  roas:['核对投产',[paid,cost,ratio],'按相同口径用每天的成交额除以当天消耗。这里不能推算利润。'],
+  impact:['拆解贡献',[cpc,cvr,aov,ratio],'投产比 = 订单点击比 × 客单价 ÷ 点击成本。按六种替换顺序计算平均贡献，贡献值合计为投产比的变化量。'],
+  traffic:['核对流量成本',reach,'点击成本 = 消耗 ÷ 点击量。若点击率持平，优先核对千次曝光成本和版位结构。','ads'],
+  audience:['检查出价与人群',reach,'选中相同计划的两个日期，固定人群，按版位比较消耗、点击和千次曝光成本。再对照出价修改时间。当前汇总表不含这些变更记录。','ads'],
+  creative:['检查素材',reach,'固定版位和人群，对照新旧素材的曝光、点击与支付订单。缺少素材明细，无法认定创意失效。','ads'],
+  payment:['检查支付表现',[click,orders,cvr,metric('每单成本','cpa',money)],all?'按渠道核对访客与下单。全域订单点击比不能直接代表广告转化率。':'对齐点击、下单和支付时间，区分下单前流失与付款失败。','ads'],
+  stock:['核实商品承接',[click,orders,cvr],'选同款商品，按小时核对可售库存、上下架和优惠券记录，再与下单时段比对。两日汇总无法单独证明缺货。','shop'],
+  basket:['核对订单价值',[paid,orders,aov],'客单价 = 成交额 ÷ 订单数。选同款商品，先拆规格销量，再比券后单价和每单件数。','shop']
+ }
+ const focusKey=!parts?(x.roas==null||y.roas==null?'coverage':'inputs'):
+   ({'点击成本':'traffic','点击转化率':'payment','订单点击比':'payment','客单价':'basket'})[$('focusName').textContent]||'impact'
+ const next=focusKey==='traffic'?(y.ctr<x.ctr*.99?'creative':'audience'):focusKey==='payment'?'stock':focusKey
+ const href=key=>example?'#'+examplesByName[selected]+'/'+key:'#local/'+key
+ function bind(a,key){
+  a.href=href(key);a.setAttribute('aria-haspopup','dialog')
+  a.onclick=e=>{
+   if(example&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return
+   e.preventDefault()
+   if(example)history.pushState({evidence:true},'',href(key))
+   openEvidence(key)
+  }
+  return a
+ }
+ function link(key,label){const a=node('a',label);a.className='evidence-link';return bind(a,key)}
+ evidenceState={pages,route,parts,all}
+ bind($('reasonLink'),focusKey);bind($('next'),next)
+ const target=pages[next][3]
+ $('outside').replaceChildren(...(target?[portal(target),node('small','需登录 · 自行选择计划或商品')]:[]))
+ return {link,next}
+}
+function openEvidence(key){
+ const {pages,route,parts,all}=evidenceState
+ if(!Object.hasOwn(pages,key))return
+ const [title,rows,how,which]=pages[key],dlg=$('evidence')
+ $('evidenceTitle').textContent=title
+ $('evidenceSource').textContent=$('src').textContent
+ $('evidenceFact').textContent=route.find(step=>step.key===key)?.detail||$('meaning').textContent
+ const table=node('table',''),head=table.insertRow()
+ for(const label of ['指标',cells[0].value,cells[6].value])head.append(node('th',label))
+ for(const row of rows){
+  const tr=table.insertRow();for(const s of row)tr.insertCell().textContent=s
+ }
+ $('figures').replaceChildren(table)
+ if(key==='impact'&&parts){const chart=$('chart').cloneNode(true);chart.removeAttribute('id');$('figures').append(chart)}
+ $('how').textContent=how
+ $('handoff').replaceChildren()
+ if(which)$('handoff').append(portal(which),node('small','官方入口 · 登录后自行选择账号和报表，不会传送当前数据。'))
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function initEvidence(){
+ const dlg=$('evidence')
+ const close=()=>{
+  if(dlg.open)dlg.close()
+  if(history.state?.evidence)history.back()
+  else if(location.hash&&location.hash!=='#data')history.replaceState(null,'',location.pathname+location.search)
+ }
+ $('dismiss').onclick=close;$('returnToReview').onclick=close
+ dlg.oncancel=e=>{e.preventDefault();close()}
+ function follow(){
+  const [id,key]=location.hash.slice(1).split('/')
+  const i=examplesByName.indexOf(id)
+  if(dlg.open)dlg.close()
+  if(i<0)return
+  if(!example||i!==selected||$('answer').hidden){remember();preset(i)}
+  if(key)openEvidence(key)
+ }
+ window.addEventListener('hashchange',follow)
+ follow()
 }

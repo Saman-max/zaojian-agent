@@ -39,6 +39,13 @@ def recheck_import(db,shop,records):
 def handle_api(db,req):
     op=req['op'];shop=req.get('shop','demo')
     p=fetch(db,shop)
+    if op=='mcp_sources':
+        import importlib.util
+        return {'available':importlib.util.find_spec('mcp') is not None,
+                'shops':[dict(id=i,name=json.loads(v)['name']) for i,v in db.execute('select * from shops order by rowid')]}
+    if op in ('mcp_plans','mcp_pair'):
+        from mcp_bridge import ad_query
+        return ad_query(shop,DB,req)
     if op=='state':
         return dict(shops=[dict(id=i,name=json.loads(v)['name']) for i,v in db.execute('select * from shops order by rowid')],profile=p,catalog=catalog(db,shop),tasks=tasks(db,shop),batches=[json.loads(v[0]) for v in db.execute('select doc from batches where shop=? order by rowid desc limit 10',(shop,))],types=TYPES,schemas=SCHEMAS,required=REQUIRED,labels={k:v.split('|')[0] for k,v in FIELDS.items()},today=str(today()),model=bool((local_model.ROOT/'model.safetensors').exists() and not os.environ.get('SHOP_NO_MODEL')),excel=__import__('importlib.util').util.find_spec('openpyxl') is not None)
     if op=='create':
@@ -145,6 +152,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(('\ufeff'+buf.getvalue()).encode(),'text/csv')
         if path not in PUBLIC or not (BASE/PUBLIC[path]).is_file():return self.send({},code=404)
         f=BASE/PUBLIC[path]
+        if path=='/showcase/diagnose.html':
+            page=f.read_text().replace('lang="zh-CN"','lang="zh-CN" data-workspace="local"',1)
+            page=page.replace("connect-src 'none'", "connect-src 'self'",1)
+            return self.send(page.encode(),'text/html')
         return self.send(f.read_bytes(),{'.js':'text/javascript','.html':'text/html','.css':'text/css','.csv':'text/csv','.json':'application/json'}[f.suffix])
     def do_POST(self):
         if self.path!='/api' or not self.ok() or self.headers.get('X-Local-Session')!=TOKEN:return self.send({},code=403)

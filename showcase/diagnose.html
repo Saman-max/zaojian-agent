@@ -5,7 +5,7 @@
 <title>投放诊断 · 早检</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="用两天的千川投放数据，定位投产变化的主要环节，核对证据和下一步。">
-<link rel="stylesheet" href="type.css"><link rel="stylesheet" href="look.css?v=review2">
+<link rel="stylesheet" href="type.css"><link rel="stylesheet" href="look.css?v=review3">
 </head><body><main><header><a class="word" href="./" aria-label="早检首页"><svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="currentColor" stroke-width="3.8"><path d="M1 29h38M20 1v7M6 7l5 5M34 7l-5 5M0 19l7 1m33-1-7 1"/><path fill="#ffda4d" d="M9 29a11 11 0 0 1 22 0Z"/></g></svg>早检<span class="dot">.</span></a><div class="back"><a href="./#check">经营早检</a><a href="cases.html">调查案例</a></div></header>
 <nav aria-label="选择投放场景">
  <span>模拟案例</span>
@@ -17,7 +17,7 @@
  <div class="lead" aria-live="polite" aria-atomic="true">
   <div class="finding">
    <div id="src"></div>
-   <h1><span id="move"></span><mark id="title"></mark></h1>
+   <h1><span id="move"></span><a id="reasonLink" aria-haspopup="dialog"><mark id="title"></mark></a></h1>
    <p id="meaning"></p>
   </div>
   <figure>
@@ -28,7 +28,7 @@
  </div>
  <section class="action">
   <div><h2><svg viewBox="0 0 28 28" width="25" height="25" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#ffda4d"/><path d="M8 14h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>下一步</h2></div>
-  <div><h3 id="next"></h3><p id="act"></p></div>
+  <div><h3><a id="next" aria-haspopup="dialog"></a></h3><p id="act"></p><div id="outside"></div></div>
   <button class="link" id="change">查看或修改数据 <span aria-hidden="true">↗</span></button>
  </section>
  <div class="more">
@@ -46,9 +46,48 @@
 </article>
 <section id="editor" hidden>
  <div class="edithead"><h1 id="formTitle">分析我的数据</h1><button id="back" class="link">返回诊断</button></div>
- <p>选择同一商品、同一计划的两个完整日期。手动填写或导入 CSV，数据只在当前浏览器处理。</p>
+ <p id="intro">请使用同一商品和计划的两天脱敏汇总。</p>
+ <div class="sources" role="group" aria-label="数据来源">
+  <button data-source="file">导入 CSV</button><button data-source="paste">粘贴表格</button>
+  <button data-source="store">本机店铺</button><button data-source="manual">手动填写</button>
+ </div>
  <div class="editorcols">
-  <div>
+  <aside>
+   <div id="src-file">
+    <label id="drop"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle fill="#ffda4d" cx="16" cy="12" r="10"/><path d="M16 21V6m-6 6 6-6 6 6M4 21v5h24v-5" stroke="#181818" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+     <strong>拖入 CSV 或点击选文件</strong><small>按模板保留表头和两行日汇总</small>
+     <input id="file" type="file" accept=".csv,text/csv" aria-label="选择两日广告汇总 CSV">
+    </label>
+    <p class="pasteTip">也可以直接粘贴 Excel 或飞书表格的两行数据。<br>按日期、曝光、点击、消耗、订单数、成交额排列。</p>
+    <a download href="ads.csv">广告归因模板 ↓</a>　<a download href="overall.csv">全域模板 ↓</a>
+   </div>
+   <div id="src-paste" hidden>
+    <h2>从 Excel 或飞书表格复制</h2>
+    <p>粘贴两行，依次为日期、曝光、点击、消耗、订单数和成交额。也可粘贴含表头的九列模板。</p>
+    <textarea id="pasteBox" aria-label="粘贴两天的表格" maxlength="12000" rows="4" placeholder="在这里按 ⌘V 或 Ctrl+V"></textarea>
+    <button class="link" id="parsePaste">识别并填入</button>
+   </div>
+   <div id="src-store" hidden>
+    <h2>从本机工作台读取</h2>
+    <p id="storeInfo" role="status">本机版通过只读 MCP 获取已导入的广告报表。公开网页不会连接你的电脑或千川账号。</p>
+    <a id="setup" href="https://github.com/Saman-max/zaojian-agent#local-mcp" target="_blank" rel="noopener noreferrer">查看本机连接方法 ↗</a>
+    <div id="storeFields" hidden>
+     <label>店铺<select id="merchant"></select></label>
+     <label>商品与计划<select id="plan"></select></label>
+     <div class="datepair"><label>上期<select id="previous"></select></label><label>本期<select id="current"></select></label></div>
+     <button id="readPlan" class="primary">读取这两天</button>
+     <a href="/" target="_blank" rel="noopener">管理报表 ↗</a>
+    </div>
+   </div>
+   <div id="src-manual" hidden><h2>填写两天的汇总数</h2><p>每个日期一列，金额单位为元。成交还没回填时，可保留空白并选择回填状态。</p></div>
+   <p id="fileNote" role="status"></p>
+   <details id="load"><summary>怎样选择成交口径？</summary>
+    <p>广告归因用归因订单和金额。全域使用整体展示、点击、消耗、成交订单和成交金额。不要混入净成交、全店成交或素材明细。</p>
+    <p>支持 UTF-8 或 GB18030 的 CSV 文件。手动填写和文件导入均在当前浏览器内计算。</p>
+   </details>
+  </aside>
+  <div id="preview">
+   <p id="origin"></p>
    <div class="controls"><select id="scope" aria-label="成交口径"><option value="ads">广告归因成交</option><option value="all">全域整体成交</option></select><select id="status" aria-label="归因状态"><option value="complete">两天均已回填</option><option value="pending">本期回填中</option><option value="unknown">回填状态未知</option></select></div>
    <small id="hint"></small>
    <div id="grid"></div>
@@ -56,18 +95,15 @@
    <p id="inline" role="alert"></p>
    <div class="submitline"><button id="submit" class="primary">生成诊断</button><button id="clear" class="link">清空</button></div>
   </div>
-  <aside>
-   <h2>从报表导入</h2>
-   <p>选择两行日汇总数据，保留模板表头。金额单位为元，商品和计划用代号。</p>
-   <input id="file" type="file" accept=".csv" aria-label="选择两日广告汇总 CSV">
-   <p id="fileNote" role="status"></p>
-   <a download href="ads.csv">广告归因模板 ↓</a>　<a download href="overall.csv">全域模板 ↓</a>
-   <details id="load"><summary>怎样选择成交口径？</summary>
-    <p>广告归因用归因订单和金额。全域使用整体展示、点击、消耗、成交订单和成交金额。不要混入净成交、全店成交或素材明细。</p>
-    <p>成交尚未回填时，选择「本期回填中」，成交订单和金额可留空。接受 UTF-8 或 GB18030 编码的 CSV。</p>
-   </details>
-  </aside>
  </div>
 </section>
 <footer><span>千川投放诊断 · 浏览器本地规则分析，未连接广告后台</span><a href="https://github.com/Saman-max/zaojian-agent">GitHub 源码 ↗</a></footer>
-</main><script src="inspect.js?v=review2"></script><script src="app.js?v=review2"></script></body></html>
+</main>
+<dialog id="evidence" aria-labelledby="evidenceTitle">
+ <div class="edithead"><small id="evidenceSource"></small><button id="dismiss" aria-label="关闭核对明细">×</button></div>
+ <h2 id="evidenceTitle"></h2>
+ <p id="evidenceFact"></p><div id="figures"></div>
+ <p id="how"></p><div id="handoff"></div>
+ <button class="link" id="returnToReview">返回诊断</button>
+</dialog>
+<script src="inspect.js?v=review3"></script><script src="app.js?v=review3"></script></body></html>

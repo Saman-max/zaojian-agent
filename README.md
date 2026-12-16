@@ -52,9 +52,32 @@ python3 server.py --open
 | 报表与历史 | [导入与存储](data_store.py) 处理字段映射、按店铺保存数据及历史查询 |
 | 经营诊断 | [计算与对比](analysis_core.py) 以及 [排查与优先级](operations.py) 处理周期、可比计划、库存和回填 |
 | 交互与复查 | [本机服务](server.py) 与 [工作台](dashboard.js) 支持追问、早会简报、手动确认行动和补录复查 |
-| 可选的模型和工具 | [本机模型](local_model.py) 辅助选择工具，[MCP](shop_mcp.py) 提供三个只读查询，数值由代码计算 |
+| 可选的模型和工具 | [本机模型](local_model.py) 辅助选择工具，[MCP](shop_mcp.py) 提供五个只读查询，数值由代码计算 |
 
 运行中生成的 SQLite 数据保存在 `.local-data/`。仅供单机使用，不提供多人权限管理或数据库加密。请使用脱敏的汇总报表。Excel 读取需安装 `openpyxl`。可选的 MLX 模型路线面向 Apple Silicon，运行方式和数据字段详见 [使用说明](使用说明.txt)。仓库不包含模型权重、用户账本或登录凭据。
+
+<a id="local-mcp"></a>
+
+### 本机 MCP 接入
+
+临时比较两天的投放时，直接打开[分析我的数据](https://saman-max.github.io/qianchuan-agent/diagnose.html#data)。可以拖入模板 CSV、从 Excel 或飞书粘贴两行，或手动填写。粘贴顺序为日期、曝光、点击、消耗、订单数、成交额。请核对成交口径、回填状态，再确认生成诊断。公开版在浏览器内计算，不读取本机账本。点击示例中的[核对流量成本](https://saman-max.github.io/qianchuan-agent/diagnose.html#cost/traffic)可以查看两期明细。
+
+反复分析同一家店时，使用本机工作台保存报表。请在仓库根目录用 Python 3.12 运行以下命令。已启动旧服务时先停止旧服务。
+
+```sh
+python3 -m venv .local-env
+source .local-env/bin/activate
+python -m pip install 'mcp>=1.30,<2'
+python server.py --open
+```
+
+1. 先用模拟店试跑。使用自己的报表时，在工作台新建店铺并导入脱敏广告日汇总。
+2. 打开[本机投放诊断](http://127.0.0.1:8766/showcase/diagnose.html#data)，选择「本机店铺」、商品与计划。默认比较最新记录和上周同日，缺少上周同日时会注明改用最近两个有记录的日期。
+3. 点击「读取这两天」，核对预览后生成诊断。缺少成交回填时，只比较已确认的指标。点击原因查看计算依据。外部链接只打开官方入口，登录后需自行选择账号和报表。
+
+[本机桥接服务](mcp_bridge.py)通过 stdio 启动 [MCP 服务](shop_mcp.py)，每次读取限定一家店。网页只调用 `ad_plan_index` 和 `ad_plan_pair`，其余三个工具供本机客户端查询数据覆盖范围、经营周期及问题。无须另启 MCP 进程或配置模型。数据来自本机已导入的报表，尚未通过平台授权同步千川。仅在可信单用户电脑运行，任何能使用该工作台的人都能在界面中选择店铺。
+
+在同一 Python 环境执行 `python tests/test_mcp.py` 和 `python tests/test_mcp_bridge.py` 验证五个工具、店铺隔离和回填保护。已安装 Playwright 与 Chromium 后，可执行 `PYTHON=python node tests/sources.mjs` 验证浏览器到 MCP 的完整流程，测试使用临时数据库和 8772 端口。
 
 ### 静态交互演示
 
