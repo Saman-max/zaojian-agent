@@ -28,11 +28,32 @@ function aggregate(rows){
   const impressions=sum('impressions'),clicks=sum('clicks'),spend=sum('spend_cents')/100,paid_orders=unverified?null:sum('paid_orders'),paid_revenue=unverified?null:sum('paid_revenue_cents')/100;
   return {impressions,clicks,spend,paid_orders,paid_revenue,ctr:ratio(clicks,impressions),cpc:ratio(spend,clicks),cpm:ratio(spend*1000,impressions),cvr:ratio(paid_orders,clicks),cpa:ratio(spend,paid_orders),roas:ratio(paid_revenue,spend),aov:ratio(paid_revenue,paid_orders)};
 }
-const $=id=>document.getElementById(id), local=/*LIVE*/false;
+const $=id=>document.getElementById(id);
 const fields=['日期','曝光量','点击量','消耗（元）','支付订单数','成交额（元）'];
 const scenarios=[[20000,500,2000,30,3000],[20000,500,1000,15,1500],[20000,500,1000,30,1500],[20000,500,1000,'','']];
 const nav=[...document.querySelectorAll('nav button')],cells=[];
-let example=true, rev=0;
+let example=true, rev=0, selected=0, saved, draft
+function snapshot(){
+ return {selected,example,scope:$('scope').value,status:$('status').value,values:cells.map(c=>c.value),confirmed:$('confirm').checked}
+}
+function restore(s){
+ $('scope').value=s.scope;$('status').value=s.status;scopeLabel()
+ cells.forEach((c,i)=>c.value=s.values[i]);example=s.example;select(s.selected)
+ $('confirm').checked=s.confirmed;$('check').hidden=example
+}
+function editor(own){
+ invalid();$('editor').hidden=false;$('fileNote').textContent=''
+ if(own){
+  if(draft)restore(draft)
+  else preset(4)
+ }else restore(saved)
+ $('formTitle').textContent=example?'核对示例数据':'分析我的数据'
+ if($('editor').getBoundingClientRect().top<0)$('editor').scrollIntoView({block:'start'})
+}
+function remember(){if(!$('editor').hidden&&!example)draft=snapshot()}
+$('change').onclick=()=>editor(false)
+$('back').onclick=()=>{remember();restore(saved);run()}
+
 for(let i=0;i<12;i++){
  const lab=document.createElement('label'),inp=document.createElement('input'),k=i%6;
  const caption=(k===0?(i?'本期':'上期'):'')+fields[k];
@@ -46,22 +67,29 @@ for(let k=0;k<6;k++){
  const h=node('div','');h.className='axis';axes.push(h);$('grid').append(h,cells[k].parentElement,cells[k+6].parentElement)
 }
 function node(t,v){let el=document.createElement(t);el.textContent=v;return el}
-function select(i){nav.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+function select(i){selected=i;nav.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
 function invalid(){$('flow').open=false;rev++;$('answer').hidden=true;$('inline').textContent='';$('proof').open=false}
-function edit(){if(example)$('confirm').checked=false;example=false;select(4);invalid();$('check').hidden=false}
+function edit(){if(example)$('confirm').checked=false;example=false;$('formTitle').textContent='分析我的数据';$('fileNote').textContent='';select(4);invalid();$('check').hidden=false}
 function scopeLabel(){
  const all=$('scope').value==='all';
  $('hint').textContent=all?'全域使用整体口径的五项数据，不能混入净成交或广告归因数据。':'同一计划、同一商品，填广告归因订单与金额，限获准使用的脱敏汇总数。';
  const labels=all?['整体展示次数','整体点击次数','整体消耗（元）','整体成交订单数','整体成交金额（元）']:['曝光量','点击量','消耗（元）','归因支付订单数','归因成交额（元）'];
  axes.forEach((h,i)=>h.textContent=i===0?'日期':labels[i-1]);cells.forEach((c,i)=>{if(i%6){c.previousElementSibling.textContent=labels[i%6-1];c.setAttribute('aria-label',(i<6?'上期':'本期')+labels[i%6-1])}})
 }
-$('scope').onchange=()=>{const chosen=$('scope').value;preset(4);$('scope').value=chosen;scopeLabel()};
+$('scope').onchange=()=>{edit();scopeLabel();$('confirm').checked=false};
 function preset(i){if(i!==4)$('scope').value='ads';scopeLabel();invalid();select(i);example=i!==4;$('confirm').checked=false;$('check').hidden=example;$('file').value='';$('load').open=false;
  const vals=example?['2026-12-08',20000,500,1000,30,3000,'2026-12-15',...scenarios[i]]:[];
  cells.forEach((c,j)=>c.value=vals[j]??'');$('status').value=i===3?'pending':i===4?'unknown':'complete';
- if(example)run();else cells[0].focus()
+ if(example)run();else{$('formTitle').textContent='分析我的数据';$('fileNote').textContent='';$('editor').hidden=false}
 }
-nav.forEach((b,i)=>b.onclick=()=>preset(i));$('clear').onclick=()=>preset(4);$('submit').onclick=async()=>{await run();if(!$('answer').hidden&&window.innerWidth<941)$('answer').scrollIntoView({block:'start'})};$('status').onchange=edit;$('confirm').onchange=invalid;
+nav.forEach((b,i)=>b.onclick=()=>{remember();if(i===4)editor(true);else preset(i)})
+$('clear').onclick=()=>{draft=null;preset(4);cells[0].focus()}
+$('submit').onclick=async()=>{
+ await run()
+ if(!$('answer').hidden)$('answer').scrollIntoView({block:'start'})
+ else $('inline').scrollIntoView({block:'nearest'})
+}
+$('status').onchange=edit;$('confirm').onchange=invalid;
 const check=(v,s)=>{if(!v)throw Error(s)};
 function readRow(i){
  const raw=cells.slice(i*6,i*6+6).map(c=>c.value.trim()),pre=i?'本期':'上期',date=raw[0].replaceAll('/','-');
@@ -78,7 +106,7 @@ function readRow(i){
  return [date,...nums]
 }
 $('file').onchange=async()=>{
- const f=$('file').files[0];if(!f)return;preset(4);$('load').open=true;const ticket=rev;
+ const f=$('file').files[0];if(!f)return;const prior=snapshot();invalid();$('file').value='';$('fileNote').textContent='正在核对文件…';const ticket=rev;
  try{
  check(f.size<256000,'请仅保留表头和两行汇总数据。');
  const bytes=await f.arrayBuffer();if(ticket!==rev)return;let text;
@@ -93,8 +121,8 @@ $('file').onchange=async()=>{
  const state=r=>['已回填','已完成','complete'].includes(r[8])?'complete':['回填中','pending'].includes(r[8])?'pending':'unknown';
  $('status').value=state(a)==='complete'?state(b):'unknown';
  const vals=[a,b].flatMap(r=>[r[0],...r.slice(3,8)]);cells.forEach((c,j)=>c.value=vals[j]);readRow(0);readRow(1);
- check(a[0]!==b[0],'两行日期相同，请更换一天。');$('load').open=false;
- }catch(e){$('inline').textContent=e.issues?'CSV 格式有误，请按模板导出。':e.message}
+ check(a[0]!==b[0],'两行日期相同，请更换一天。');edit();$('confirm').checked=false;$('load').open=false;$('fileNote').textContent='已导入两行。请核对口径并勾选确认。';
+ }catch(e){if(ticket!==rev)return;restore(prior);$('fileNote').textContent=(e.issues?'CSV 格式有误，请按模板导出。':e.message)+' 原输入已保留。'}
 };
 function calc(r){let [,impressions,clicks,spend,paid_orders,paid]=r;return aggregate([{impressions,clicks,spend_cents:Math.round(spend*100),paid_orders,paid_revenue_cents:paid===null?null:Math.round(paid*100),attribution_status:$('status').value}])}
 function decompose(x,y){
@@ -145,10 +173,22 @@ async function run(){
  if(parts&&y.roas<x.roas*.99&&x.roas-y.roas>=.005)action=['分开核对各流量来源的消耗和点击，检查流量结构是否变化。','分渠道核对商品访客、点击与下单，先排除流量构成变化。','按规格核对每单件数、券后价和补贴口径。'][parts.indexOf(Math.min(...parts))];
 }
 proof.append(node('p','仅有两天的汇总数据，无法确认库存、竞品或活动的影响。两天的数据也无法证明因果或利润变化。'));
- if(all&&parts&&y.roas>x.roas*1.01&&y.roas-x.roas>=.005)action='按渠道复核流量构成与退款后的毛利，确认这次改善能否保持。';
- $('src').textContent=(example?'模拟样例':'本次输入')+(all?'  ·  全域整体成交':'  ·  广告归因成交')+'  ·  '+a[0]+' 对比 '+b[0]+(local&&!all?'  ·  本地调查 '+proof.querySelector('b').textContent.split('·')[1]:'  ·  本地计算');
- $('title').textContent=title;$('why').textContent=why;$('act').replaceChildren(node('b','下一步　'),action);
- present(x,y,parts,all);$('answer').classList.toggle('warn',warning);$('answer').hidden=false;
- }catch(e){if(ticket===rev)$('inline').textContent=e.message}
+ if(all&&parts&&y.roas>=x.roas*1.01&&y.roas-x.roas>=.005)action='按渠道复核流量构成与退款后的毛利，确认这次改善能否保持。';
+ const finding=diagnosis(x,y,parts,all,$('status').value)
+ $('src').textContent='千川投放诊断 · '+(example?'模拟数据':'我的数据')+' / '+(all?'全域整体成交':'广告归因成交')
+ $('roas').textContent=title
+ $('why').textContent=why
+ if(parts&&finding.next==='先查哪个版位变贵了'){
+  action='千次曝光成本从 '+money(x.cpm)+' 变为 '+money(y.cpm)+'，点击率'+(x.ctr===y.ctr?'保持在 '+pct(y.ctr):'从 '+pct(x.ctr)+' 变为 '+pct(y.ctr))+'。固定人群，按版位对照两天的消耗和点击，再查出价调整记录。'
+ }
+ if(finding.label==='多项共同拖累'||finding.label==='多项共同改善')action='先核实这几项的统计口径，再按商品、版位分别对照两天的变化。当前无法选出唯一主因。'
+ $('compare').textContent=x.roas!==null&&y.roas!==null?'投产比 '+decimal(x.roas)+' → '+decimal(y.roas):'仅比较已确认数据'
+ $('act').textContent=action
+ drawFinding(finding,a[0],b[0])
+ present(x,y,parts,all,finding.topic)
+ $('answer').classList.toggle('warn',warning);$('answer').hidden=false
+ $('editor').hidden=true;saved=snapshot()
+ if(!example)draft=saved
+ }catch(e){if(ticket===rev){$('editor').hidden=false;$('inline').textContent=e.message}}
 }
 preset(0)

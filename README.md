@@ -21,6 +21,14 @@
 
 早会只复制结论、核心数字和行动。竞品价格、类目走势等依据可以展开后单独复制，待办需人工确认。
 
+## 投产比减半，先查哪一步？
+
+[打开投放诊断](https://saman-max.github.io/qianchuan-agent/diagnose.html) · [查看诊断逻辑](showcase/inspect.js)
+
+![点击成本翻倍，点击转化率与客单价保持不变](docs/diagnose.png)
+
+切换前三个案例，同样从 3.00 降到 1.50，主要变化分别出现在点击成本、转化率和客单价。第四个案例会暂停投产计算，先检查成交回填。图表显示能从数据算出的变化，下一步提示仍需查证的业务原因。
+
 ## 为什么从早会开始
 
 一位有啤酒品牌抖店运营经验的受访者提到，上班后要依次核对店铺、直播和广告数据，最费时间的是整理数据。受访者优先看投产，也关心成交。全店与广告的统计范围不同，因此不能把全店增长直接理解为广告更有效。
@@ -104,6 +112,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/flow.mjs
 node tests/cover.mjs
+node tests/diagnose.mjs
 ```
 
 `flow.mjs` 使用独立的临时数据库和本地 8771 端口。若已在 8766 端口启动工作台，还可运行 `node tests/brief.mjs` 核验简报，截图写入 `test-results/`。

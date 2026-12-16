@@ -21,7 +21,12 @@ for(const [f,key] of [['ads','点击成本'],['overall','客单价']]){
  console.log(f,es.title.textContent,es.src.textContent,es.inline.textContent);assert(!es.answer.hidden);assert(es.title.textContent.includes(key));
 }
 ctx.preset(1);vm.runInContext('cells[10]',ctx).value='0';await ctx.run();assert(es.answer.hidden);assert(es.inline.textContent.includes('订单'));
-ctx.preset(0);vm.runInContext('cells[9]',ctx).value='1500';ctx.edit();es.confirm.checked=true;await ctx.run();assert(es.title.textContent.includes('2.00'));
+ctx.preset(0);vm.runInContext('cells[9]',ctx).value='1500';ctx.edit();es.confirm.checked=true;await ctx.run();assert(es.roas.textContent.includes('2.00'));
+for(const [field,val,expected] of [[9,'0','消耗为零'],[9,'1000','先观察'],[9,'500','点击成本减半'],[11,'0','暂不拆解']]){
+ ctx.preset(0);vm.runInContext('cells['+field+']',ctx).value=val;ctx.edit();es.confirm.checked=true;await ctx.run()
+ assert.equal(es.title.textContent,expected)
+}
+ctx.preset(3);assert(!es.compare.textContent.includes('1.50'))
 console.log('offline checks passed')
 }
 verify();
