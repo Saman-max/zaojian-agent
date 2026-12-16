@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="罗皓予的电商经营早检 Agent。切换直播、库存、竞品和投放条件，检查判断依据，生成一份可交给同事的早会简报。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>早检 · 电商经营 Agent — 罗皓予</title>
+<link rel="stylesheet" href="morning.css"><link rel="stylesheet" href="type.css">
+<link rel="stylesheet" href="brief.css">
+</head>
+<body>
+<header id="try" class="mast wrap">
+<a class="word" href="./" aria-label="早检首页"><svg viewBox="0 0 40 34" aria-hidden="true"><g stroke="currentColor" stroke-width="3.8"><path d="M1 29h38M20 1v7M6 7l5 5M34 7l-5 5M0 19l7 1m33-1-7 1"/><path fill="#ffda4d" d="M9 29a11 11 0 0 1 22 0Z"/></g></svg>早检<span class="dot">.</span></a>
+<nav><a href="#check">经营早检</a><a href="diagnose.html">投放试算</a><a href="cases.html">调查案例</a><a href="#design">设计与评测</a></nav>
+<span class="by">罗皓予<span> / </span>个人作品</span>
+</header>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><i></i>电商经营 Agent<span> / </span>模拟店铺</div>
+<h1>成交涨了，<br><em>投产</em>怎么跌了？</h1>
+<p>早会前，把店铺、广告和直播数据放在一起看。<br class="wide">查清发生了什么，决定今天先做哪件事。</p>
+<div class="actions"><a href="#check" class="primary">开始早检</a><a class="under" href="diagnose.html">用我的数据试算</a></div>
+</div>
+<div class="art">
+<svg id="print" viewBox="0 0 480 390" role="img" aria-label="模拟经营小票，店铺成交上升 5.6%，广告投产下降 24.6%">
+<defs>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".78" fill="#141414"/></pattern>
+<pattern id="bars" width="29" height="20" patternUnits="userSpaceOnUse"><path fill="#161616" d="M0 0h2v20H0zM4 0h1v20H4zM8 0h4v20H8zM14 0h2v20h-2zM19 0h1v20h-1zM22 0h5v20h-5z"/></pattern>
+<linearGradient id="sheet" x2="0" y2="1"><stop stop-color="#dddcd8"/><stop offset=".12" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#efefed"/></linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+</defs>
+<g transform="rotate(-8 245 206)">
+<path d="M107 90H347V316Q347 344 332 350H100Q114 323 107 290Z" fill="#171717" opacity=".19" filter="url(#soft)" transform="translate(12,15)"/>
+<rect x="73" y="37" rx="23" width="330" height="86" fill="#171717"/>
+<rect x="73" y="24" rx="22" width="330" height="86" stroke="#171717" stroke-width="3" fill="#f2f2ef"/>
+<rect x="90" y="57" rx="9" width="278" height="23" fill="#131313"/>
+<rect x="94" y="60" width="270" height="6" rx="3" fill="#555"/>
+<circle cx="384" cy="69" r="6" fill="#ffdb4b" stroke="#141414" stroke-width="2"/>
+<path d="M91 38h60" stroke="#bbb" stroke-width="3" stroke-linecap="round"/>
+<g id="slip">
+<path d="M107 71H351v233q1 33-14 46l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6q13-15 10-56Z" fill="url(#sheet)" stroke="#161616" stroke-linejoin="round" stroke-width="2.4"/>
+<g fill="#171717" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700">
+<text x="128" y="111" font-size="18" letter-spacing="1">麦岸精酿</text><text x="329" y="110" font-size="12" text-anchor="end" font-family="monospace">12 / 15</text>
+<path d="M127 125H332M127 273H332" stroke="#333" stroke-dasharray="4 4" stroke-width="1.6"/>
+<text x="128" y="150" font-size="13" letter-spacing="1">店铺成交额</text>
+<text x="128" y="188" font-size="39" letter-spacing="-2">+5.6%</text>
+<path d="M265 182l16-14 13 6 31-26m-17 0h17v17" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/>
+<text x="128" y="218" font-size="13" letter-spacing="1">广告投产比</text>
+<path d="M122 240l125-3-3 19-124 3z" fill="#ffdd66"/>
+<text id="paperValue" x="128" y="256" font-size="39" letter-spacing="-2">−24.6%</text>
+<path id="paperLine" d="M265 221l16 14 13-6 31 26m-17 0h17v-17" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/>
+<rect x="130" y="290" width="190" height="20" fill="url(#bars)"/>
+<text x="224" y="329" font-size="11" font-family="monospace" text-anchor="middle" letter-spacing="3">M O R N I N G</text>
+</g></g>
+</g>
+<path fill="none" stroke="#191919" stroke-width="3" stroke-linecap="round" d="M31 118l-18-7m25-7L24 86m29 10-4-15M375 319l16 11m-25 3 8 16"/>
+<g id="sun" transform="translate(375 202) rotate(12)">
+<path id="rays" fill="#ffdc53" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/>
+<g id="eyes" fill="#161616"><ellipse cx="-12" cy="-6" rx="4.2" ry="10"/><ellipse cx="12" cy="-6" rx="4.2" ry="10"/></g>
+<path d="M-17 12q17 22 34 0" stroke="#161616" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+<a class="next-section" href="#check" aria-label="向下查看今天先查什么">
+<svg width="32" height="40" viewBox="0 0 32 40" fill="none" aria-hidden="true">
+<circle cx="16" cy="14" r="8" fill="#ffda4d"/>
+<path d="M16 7v24m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</a>
+</section>
+<section id="check" class="block" aria-labelledby="check-title">
+<div class="sectionhead"><div><div class="kicker">麦岸精酿旗舰店　/　12 月 15 日 · 较上周同日</div><h2 id="check-title">今天先查什么？</h2></div>
+<button class="plain" id="reset">恢复示例</button></div>
+<div class="desk">
+<div class="conditions">
+<h3>换个条件试试</h3>
+<p class="sub">把开播时长改成 40 分钟，看看哪些判断需要撤回。</p>
+<div id="choices"></div><details id="extra"><summary>再看库存、类目与竞品</summary><div id="more"></div></details>
+</div>
+<div class="result" id="decision">
+<div class="status"><strong id="badge"></strong><span>W01 · 小麦白啤</span></div>
+<div aria-live="polite" aria-atomic="true"><h3 id="call"></h3><p id="why"></p><p id="delta"></p></div>
+<details id="chain"><summary>为什么这样判断？</summary><div id="facts"></div></details>
+<div class="actions"><button id="write" class="primary">生成早会简报</button><a href="cases.html#stock" class="under">对照两次调查</a></div>
+</div></div>
+<p class="caption">模拟数据，浏览器内按规则重算。历史成交保持不变。</p>
+</section>
+<section id="design" class="block">
+<h2>从一次访谈<br>到产品设计</h2>
+<div class="notes">
+<details><summary>为什么从早会前的半小时开始？</summary>
+<p>我访谈了一位做过啤酒品牌抖店运营的朋友。每天上班先看抖店，再看百应直播和千川投放，最耗时的是整理数据。受访者把投产放在成交之前，所以首页先讲两者为什么可能背离，再给一条可执行的建议。</p>
+<p>这是一次访谈得出的需求。下一步要让更多运营用同一组脱敏报表分别完成手工早检和辅助早检，记录耗时、误判和需要返工的地方。</p></details>
+<details><summary>为什么不能直接说缺货导致成交下降？</summary>
+<p>库存表记录的是缺货时长，直播表提供开播时长。两张表先对齐日期、场次和商品，再检查重叠分钟是否可能成立。即使数字不冲突，也需要看讲解时段、可售状态和分时订单。</p>
+<p>投产只比较同一归因口径，直播成交不能直接加到广告支付金额上。遇到首投没有历史基数，单独展示首投表现。</p><a href="cases.html#new">看新计划案例</a></details>
+<details><summary>一次错误判断，怎么变成评测用例？</summary>
+<p>早期本地版即使只开播 40 分钟，也把重叠缺货 85 分钟标成已核实。修正后，用同一商品分别测试开播 0、40、85、180 分钟和缺少时长的情况。前两种提示冲突，中间边界及更长时段只说明时长允许，缺数据则要求补证。</p>
+<p>本地版另有一组工具选择测试，最后新增的 20 个手写问题初测选对 17 个，修正后同题复测 20 个。它衡量选工具的表现，不能代表真实商家使用效果。公开版提供规则试算与调查回放，本机版另有千问辅助匹配、历史查询和任务复查。</p></details>
+</div>
+</section>
+<footer>罗皓予 · 电商经营早检 Agent<a href="https://github.com/Saman-max/zaojian-agent">GitHub 源码</a><a href="diagnose.html">千川投放复盘</a></footer>
+</main>
+<dialog id="brief"></dialog>
+<script src="brief.js"></script><script src="morning.js"></script></body></html>

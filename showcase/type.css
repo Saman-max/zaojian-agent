@@ -1,0 +1,40 @@
+:root{
+ --ink:#171716;--body:#3c3c39;--hint:#656561;--rule:#e5e5e1;--sun:#ffda4d;--warn:#973c1e;
+ --text-font:"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+ --number-font:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif
+}
+body{font-family:var(--text-font);font-variant-numeric:tabular-nums;line-height:1.72;color:var(--body)}
+h1,h2,h3,strong,b,summary,.word{color:var(--ink)}
+h1,h2,h3{text-wrap:balance;font-weight:700}
+h1{letter-spacing:-.055em}h2{letter-spacing:-.045em}h3{letter-spacing:-.025em}
+p{line-break:strict;text-wrap:pretty}
+small,.sub,.caption,.eyebrow,.by,.kicker,.headline small,.number span,summary small,.layers .step span,footer{color:var(--hint)}
+.number strong,#value,.measure strong,output{font-family:var(--number-font);font-variant-numeric:tabular-nums}
+.number strong{font-weight:700;letter-spacing:-.065em}
+.headline p,.layers p,.intro p,#why,.notes p{color:var(--body)}
+#s4 .number strong,#s4 .headline h2,.warn #title{color:var(--warn)}
+.journal .step>summary span{font-size:14px;white-space:normal}
+.journal .layers details[open]>summary{color:var(--ink)}
+.journal .layers .row{padding:16px 0;line-height:1.85;font-size:16px}
+.layers .row b{color:var(--hint);font-size:14px;font-weight:500}
+.layers .row small{margin-top:6px;font-size:14px}
+@media(max-width:670px){.number strong{font-size:clamp(54px,14vw,74px)}.headline p,.notes p{line-height:1.72}}
+
+/* Light falls from the upper left. Only objects above the page cast a shadow. */
+.primary,#submit{box-shadow:0 1px 2px #24201820,0 5px 12px -5px #221e1461;transition:box-shadow .2s,background .2s,transform .2s}
+@media(hover:hover){.primary:hover,#submit:hover{box-shadow:0 2px 4px #24201814,0 10px 18px -6px #221e1452;transform:translateY(-2px)}}
+.primary:active,#submit:active{transform:translateY(1px);box-shadow:0 1px 3px #231e1538}
+dialog{box-shadow:0 3px 9px #18171318,0 18px 42px -12px #1817133d,0 48px 100px -18px #18171330}
+dialog::backdrop{background:rgb(30 29 24 / .23);backdrop-filter:blur(5px)}
+dialog textarea{box-shadow:inset 0 1px 3px #201e1810}
+@media(max-width:670px){.journal nav{flex-wrap:wrap;gap:8px 16px;overflow:visible}.journal nav button{padding-bottom:6px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.primary,#submit{transition:none}.primary:hover,#submit:hover{transform:none}}
+.journal nav button span+span{display:none}
+.journal footer a{white-space:nowrap}
+@media(max-width:492px){
+ .journal nav{gap:0;justify-content:space-between}
+ .journal nav button{margin:0;min-width:44px;min-height:44px;padding:6px 0;font-size:16px}
+ .journal nav button span:first-child{display:none}
+ .journal nav button span+span{display:inline}
+}
+@media(min-width:828px) and (max-width:960px){.intro .wide{display:inline}}

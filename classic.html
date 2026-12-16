@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>广告数据复盘助手 · Review Studio</title><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="brand" href="/">R<span>↗</span> <strong>返回经营助手</strong></a><span class="version">MVP 0.2 · 本地规则版</span></header>
+<main><section class="hero"><div><p class="eyebrow">AD PERFORMANCE / REVIEW STUDIO</p><h1>把指标变化，<br>变成有依据的下一步。</h1><p class="lead">先核对数据，再定位变化。每条复盘都附上证据、<br class="desktop">待验证假设与检查建议，方便你逐条 review。</p></div><aside class="intro"><span class="tag">本轮工作流</span><ol><li><b>01</b> 导入与口径确认</li><li><b>02</b> 数据校验与两期对比</li><li><b>03</b> 计划诊断与人工复核</li></ol><p>数据在浏览器内处理 · 无模型调用</p></aside></section>
+<section class="panel controls" aria-label="导入报表"><div class="section-top"><div><span class="step">01 / INPUT</span><h2>选择报表与比较期</h2></div><button class="secondary" id="sample">载入模拟样例</button></div>
+<div class="input-row"><label class="upload"><span>↑ 导入 CSV 报表</span><input type="file" id="file" accept=".csv,text/csv"><small>UTF-8 · 单商品 · 最多20,000行 / 3MB</small></label><div class="period"><h3>上期</h3><div><label>开始日期<input id="beforeStart" type="date" value="2026-11-16"></label><span>—</span><label>结束日期<input id="beforeEnd" type="date" value="2026-11-22"></label></div></div><div class="period"><h3>本期</h3><div><label>开始日期<input id="afterStart" type="date" value="2026-11-23"></label><span>—</span><label>结束日期<input id="afterEnd" type="date" value="2026-11-29"></label></div></div></div>
+<p id="source" class="source" aria-live="polite">尚未导入。可先载入56行模拟样例。</p>
+<div class="settings">
+<label>无逐行状态时，成交回填情况<select id="backfill"><option value="unknown">尚未核实</option><option value="pending">平台显示回填中</option><option value="complete">已核实完成</option></select></label>
+<label>ROAS 降幅门槛（%）<input type="number" id="min-percent" min="0" max="100" step="any" value="1"></label>
+<label>折算差额门槛（元）<input type="number" id="min-yuan" min="0" step="any" value="1"></label>
+</div>
+<p class="help">两项均低于门槛时只观察。折算差额为本期消耗乘以 ROAS 下降值。默认门槛仅作演示，可按店铺规模调整。</p>
+<div id="preflight" hidden aria-live="polite"></div>
+<label class="confirm"><input id="confirmed" type="checkbox"><span>我已核对两期使用相同商品、币种、归因窗口与转化动作。<small>模拟样例假设：人民币、点击后24小时归因、回填至点击日期、支付金额未扣退款。真实报表需自行核实。</small></span></label>
+<div class="action-row"><a href="sample.csv" download>下载模拟CSV ↗</a><button id="run">校验并生成复盘 →</button></div>
+<details><summary>字段口径与首版支持范围</summary><p>一行代表同一天、同一计划、同一商品。必需字段：date、plan_id、plan_name、product_id、impressions、clicks、spend、paid_orders、paid_revenue。计数必须为非负整数，金额最多两位小数。两期天数及星期结构一致，各计划应有完整日记录；停投请在核实后提供明确的零值记录。</p><p>可选列 attribution_status（complete 已完成、pending 回填中、unknown 未核实）优先于手动状态。订单或支付金额留空时，两项均待核验。后台确认零成交请填 0。补齐后重新导入完整 CSV。</p>
+<p>可选列 available_stock 为当日库存快照，store_gmv_change 和 category_gmv_change 分别为本店与类目在选定本期相对上期的整体成交额变化率。请在本期行填写同一个值，如下降 20% 填 -0.2。调整比较期后需同步更新数据。</p><p>CTR＝点击÷曝光；CPC＝消耗÷点击；CPM＝消耗÷曝光×1000；支付CVR＝支付订单÷点击；CPA＝消耗÷订单；ROAS＝支付金额÷消耗；AOV＝支付金额÷订单。总体比率采用汇总分子÷汇总分母。零分母显示“不适用”。</p></details>
+</section><section id="errors" class="panel errors" role="alert" hidden></section>
+<div id="result" hidden><section class="results-head"><div><span class="step">02 / OBSERVE</span><h2>总体变化</h2><p id="period-note"></p></div><div class="exports"><button class="secondary" id="export-json">下载 JSON</button><button class="secondary" id="export-report">下载复盘文本</button></div></section>
+<div id="kpis" class="kpis"></div><section id="context" class="panel" hidden></section><section class="panel"><div class="section-top"><div><h2>按计划拆解 ROAS</h2><p class="muted">同一计划两期对比 · 点击计划查看证据</p></div><div class="legend"><i></i>上期 <i></i>本期</div></div><div id="chart"></div><p class="chart-note">图中缺少条形可能表示零值或不适用；以明细数值为准。颜色仅区分时期，不表示盈利。</p></section>
+<section class="panel"><div class="section-top"><div><span class="step">03 / REVIEW</span><h2>逐条检查复盘</h2></div><label class="filter">筛选计划<select id="plan"><option value="all">全部计划</option></select></label></div><div id="diagnoses"></div></section>
+<section class="panel"><h2>可核验的明细</h2><p class="muted">“个百分点”与“相对变化”分别展示；ROAS不是净利润。</p><div class="table-wrap"><table><thead><tr><th>计划 / 时期</th><th>曝光</th><th>点击</th><th>消耗</th><th>订单</th><th>支付金额</th><th>CTR</th><th>CVR</th><th>CPA</th><th>ROAS</th></tr></thead><tbody id="table"></tbody></table></div></section>
+<section class="panel boundary"><h2>这份报表能支持什么判断</h2><div id="decomposition"></div><ul id="limitations"></ul><p id="warnings"></p></section></div>
+<footer>广告数据复盘助手 · 2026.12 / 规则与证据层 MVP<br>模拟数据仅用于项目演示，不代表真实投放效果。建议经人工确认后再用于业务决策。</footer></main><script type="module" src="app.js"></script></body></html>

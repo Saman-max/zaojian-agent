@@ -1,0 +1,53 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const out=path.resolve(import.meta.dirname,'../test-results')
+await fs.mkdir(out,{recursive:true})
+const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined,headless:true})
+try{
+ const p=await browser.newPage()
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(3500)
+ await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.copied=s}}}))
+ await p.goto('http://127.0.0.1:8766/showcase/#try')
+ const dlg=p.locator('#brief')
+ const widthCheck=async()=>assert.ok(await dlg.evaluate(el=>[el,...el.querySelectorAll('.mb-body,.mb-top,.mb-foot,.mb-figure')].every(x=>x.scrollWidth<=x.clientWidth+1)),'wide content')
+ for(const [width,height] of [[312,618],[390,844],[768,850],[1220,890],[520,350]]){
+  await p.setViewportSize({width,height})
+  await p.click('#write')
+  await widthCheck()
+  assert.equal(await dlg.locator('textarea').count(),0)
+  assert.equal(await dlg.locator('.mb-body').evaluate(el=>el.scrollTop),0)
+  if(width!==520)await dlg.screenshot({path:path.join(out,'早会简报-'+width+'.png')})
+  await dlg.locator('summary').click()
+  await widthCheck()
+  assert.match(await dlg.innerText(),/同规格竞品/)
+  await dlg.locator('.mb-primary').click()
+  const copy=await p.evaluate(()=>window.copied)
+  assert.ok(copy.includes('白啤')&&!copy.includes('竞品')&&copy.includes('复查'))
+  await dlg.locator('.mb-top .mb-link').click()
+  await dlg.locator('input').fill('直播负责人')
+  await dlg.locator('.mb-primary').click()
+  await dlg.locator('.mb-task').click()
+  await dlg.locator('.mb-primary').click()
+  assert.match(await p.evaluate(()=>window.copied),/直播负责人/)
+  await dlg.locator('.mb-exit').click()
+ }
+ await p.setViewportSize({width:360,height:700})
+ await p.getByRole('button',{name:'40 分钟',exact:true}).click()
+ await p.getByRole('button',{name:'回填中',exact:true}).click()
+ await p.click('#write')
+ await widthCheck()
+ await dlg.screenshot({path:path.join(out,'简报-时长冲突.png')})
+ assert.match(await dlg.innerText(),/45 分钟/)
+ assert.doesNotMatch(await dlg.innerText(),/24.6%/)
+ await p.evaluate(()=>navigator.clipboard.writeText=async()=>{throw Error('disabled')})
+ await dlg.locator('.mb-primary').click()
+ assert.match(await dlg.locator('textarea').inputValue(),/待回填/)
+ await p.keyboard.press('Escape')
+ assert.ok(!await dlg.isVisible())
+ assert.deepEqual(errors,[])
+ console.log('5 viewports, edit, copy, tasks, disclosure, fallback and conflicting evidence passed')
+}finally{await browser.close()}
